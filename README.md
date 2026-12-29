@@ -1,35 +1,82 @@
 # Repo Lens
 
-A small, dependency-free Python command-line tool that helps maintainers check a repository's basic hygiene before publishing or reviewing it. It reports missing documentation, license, Git ignore rules, test files, CI configuration, and unusually large files.
+**Make an open-source repository easier to review, maintain and contribute to.**
 
-## Quick start
+Repo Lens is a small, dependency-free Python CLI that checks repository hygiene before publication or review. It reports missing files and conventions without reading file contents, running project code, or calling a network service.
 
-Requires Python 3.10 or later. No packages to install.
+## Install from source
+
+Requires Python 3.10+. From a checkout:
 
 ```sh
-python repo_lens.py /path/to/project
-python repo_lens.py . --max-kib 512 --json
-python repo_lens.py . --strict
+python -m pip install .
+repo-lens --version
+repo-lens /path/to/project
 ```
 
-The default size cutoff is 1 MiB. The JSON flag produces a machine-readable report. Strict mode returns exit code 1 if any basic check fails or large files are present. Scan errors and invalid usage return 2. A normal completed scan returns 0.
+You can also run it directly, without installing anything:
 
-## Scope and limitations
+```sh
+python repo_lens.py .
+```
 
-Checks identify file presence, not quality, legal suitability, security, or whether tests or CI actually pass. The scanner does not open file contents or follow symlinks. It skips common dependency, build, and cache directories, but does not interpret `.gitignore` rules. Large files can be legitimate; treat them as review hints, not errors. Reports include file paths, so review before sharing.
+## Usage
 
-## Development
+```sh
+# Basic repository hygiene (the default)
+repo-lens .
+
+# Open-source community readiness checklist
+repo-lens . --profile community
+
+# Machine-readable report for automation
+repo-lens . --json --max-kib 512
+
+# Review checklist in Markdown
+repo-lens . --profile community --markdown > report.md
+
+# Exclude generated or vendored directories
+repo-lens . --exclude vendor --exclude generated
+
+# Fail a CI check when selected checks are missing or large files exist
+repo-lens . --strict
+```
+
+| Basic profile | Community profile (adds) |
+| --- | --- |
+| README, license, Git ignore | Contributing guide, code of conduct |
+| Tests, CI configuration | Security policy |
+| Large file review | Issue and pull request templates |
+
+Each profile is intentionally based on file presence. A passing check is an indication that a file exists, not a guarantee of its quality. Common dependency, cache and build directories are skipped. The default size threshold is 1 MiB; change it with `--max-kib`.
+
+### CI integration
+
+After installing from your checkout, run `repo-lens . --strict` in a CI step. Exit codes: **0** for a completed scan (or a passing strict scan), **1** for strict mode findings, **2** for errors. Use the community profile in CI only if all of its checks are relevant to your project.
+
+### Privacy and limitations
+
+Repo Lens does not open repository file contents, follow symbolic links, or perform security vulnerability detection. It does not interpret `.gitignore` patterns. Large files can be legitimate; treat them as review hints. Reports include file paths; review before sharing.
+
+## Development and community
 
 ```sh
 python -m unittest discover -s tests -v
 ```
 
-A GitHub Actions workflow runs the tests on Python 3.10 and 3.12. Contributions are welcome, including additional repository conventions and better scan reporting. Please include tests for behavioral changes.
+The existing CI workflow runs tests on Python 3.10 and 3.12. We welcome real-world feedback, bug reports and tested pull requests. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
 
-## Status
+### Roadmap
 
-Early-stage project. No adoption or download numbers are claimed.
+- Collect feedback from maintainers and improve detection across languages and CI systems.
+- Support project-specific config files and optional check selection.
+- Evaluate a published package once the project has stable packaging and external feedback.
+- Maintain lightweight, readable code and backwards-compatible reports where possible.
+
+## Project status
+
+Early-stage open-source project, version 0.2.0. No user adoption, downloads, or dependents are claimed.
 
 ## License
 
-MIT.
+MIT. See [LICENSE](LICENSE).
